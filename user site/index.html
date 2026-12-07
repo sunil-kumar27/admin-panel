@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,7 +33,7 @@
         </nav>
 
         <button class="cart-btn" onclick="toggleCart()">
-            🛒 Cart (<span id="cart-count">0</span>)
+            ðŸ›’ Cart (<span id="cart-count">0</span>)
         </button>
     </header>
 
@@ -80,7 +80,7 @@
     <div class="product-modal-content">
 
         <button class="close-modal" type="button" aria-label="Close product details"
-            onclick="closeProductDetails()">✕</button>
+            onclick="closeProductDetails()">âœ•</button>
 
         <img id="detail-image" src="" alt="Product">
 
@@ -100,7 +100,7 @@
                 min="1">
 
             <button class="add-btn"
-                onclick="addDetailProductToCart()">
+                onclick="addDetailProductToCart(this)">
                 Add to Cart
             </button>
 
@@ -115,12 +115,12 @@
     <div class="cart-panel" id="cart-panel">
         <div class="cart-header">
             <h2>Your Cart</h2>
-            <button onclick="toggleCart()">✕</button>
+            <button class="cart-close" type="button" aria-label="Close cart" onclick="toggleCart()">&times;</button>
         </div>
 
         <div id="cart-items" aria-live="polite"></div>
 
-        <h3>Total: <span id="cart-total">₹0</span></h3>
+        <h3>Total: <span id="cart-total">â‚¹0</span></h3>
         <button class="checkout-btn" onclick="checkout()">
             Checkout
         </button>
@@ -214,7 +214,7 @@
     </section>
 
     <footer>
-        <p>© 2026 ShopEase. All rights reserved.</p>
+        <p>Â© 2026 ShopEase. All rights reserved.</p>
         <p id="store-support-email"></p>
     </footer>
 
@@ -225,6 +225,8 @@
 
 </body>
 </html>
+
+
 
 
 

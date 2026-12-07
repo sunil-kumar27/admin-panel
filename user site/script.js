@@ -1,4 +1,4 @@
-const products = [
+﻿const products = [
     {
         id: 1,
         name: "Classic T-Shirt",
@@ -265,7 +265,7 @@ function displayProducts(list = products) {
                     <p class="price">${formatCurrency(product.price)}</p>
                     <div class="product-actions">
                         <button class="add-btn product-details-btn" type="button" onclick="showProductDetails(${product.id})">View details</button>
-                        <button class="add-btn secondary" type="button" onclick="addToCart(${product.id})" ${product.stock <= 0 ? "disabled" : ""}>Add to cart</button>
+                        <button class="add-btn secondary" type="button" onclick="addToCart(${product.id}, this)" ${product.stock <= 0 ? "disabled" : ""}>Add to cart</button>
                     </div>
                 </div>
             </article>
@@ -311,7 +311,50 @@ function refreshStorefrontProducts() {
     updateCart();
 }
 
-function addToCart(id) {
+function animateProductToCart(productId, trigger) {
+    const panel = document.getElementById("cart-panel");
+    const cartButton = document.querySelector("#storefront-view .cart-btn");
+    const openCart = () => { if (panel) panel.style.display = "block"; };
+    const source = trigger?.closest(".product-card")?.querySelector(".product-media img")
+        || document.getElementById("detail-image");
+
+    if (!source || !cartButton || !source.getBoundingClientRect().width
+        || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        || typeof source.animate !== "function") {
+        openCart();
+        return;
+    }
+
+    const from = source.getBoundingClientRect();
+    const to = cartButton.getBoundingClientRect();
+    const scale = 0.16;
+    const x = to.left + to.width / 2 - (from.left + from.width / 2);
+    const y = to.top + to.height / 2 - (from.top + from.height / 2);
+    const flyingImage = source.cloneNode(true);
+    Object.assign(flyingImage.style, {
+        position: "fixed", left: `${from.left}px`, top: `${from.top}px`,
+        width: `${from.width}px`, height: `${from.height}px`, margin: "0", padding: "0",
+        objectFit: "contain", borderRadius: "12px", pointerEvents: "none",
+        zIndex: "2000", transformOrigin: "center center", willChange: "transform, opacity"
+    });
+    document.body.appendChild(flyingImage);
+
+    const flight = flyingImage.animate([
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: 0.25 }
+    ], { duration: 620, easing: "cubic-bezier(.2,.75,.25,1)" });
+
+    flight.onfinish = () => {
+        flyingImage.remove();
+        cartButton.classList.remove("cart-bump");
+        void cartButton.offsetWidth;
+        cartButton.classList.add("cart-bump");
+        openCart();
+        window.setTimeout(() => cartButton.classList.remove("cart-bump"), 450);
+    };
+    flight.oncancel = () => flyingImage.remove();
+}
+function addToCart(id, trigger) {
     const product = products.find(item => item.id === id);
 
     if (!product) return;
@@ -329,6 +372,7 @@ function addToCart(id) {
     }
 
     updateCart();
+    animateProductToCart(id, trigger);
 }
 
 function updateCart() {
@@ -351,7 +395,7 @@ function updateCart() {
             <div class="cart-item">
                 <div>
                     <strong>${item.name}</strong>
-                    <p>${formatCurrency(item.price)} × ${item.quantity}</p>
+                    <p>${formatCurrency(item.price)} &times; ${item.quantity}</p>
                 </div>
                 <button class="remove-btn" onclick="removeFromCart(${item.id})">Remove</button>
             </div>
@@ -392,7 +436,7 @@ function checkout() {
 
     const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
     checkoutItems.innerHTML = cart.map(item => `
-        <p>${item.name} × ${item.quantity}<strong>${formatCurrency(item.price * item.quantity)}</strong></p>
+        <p>${item.name} &times; ${item.quantity}<strong>${formatCurrency(item.price * item.quantity)}</strong></p>
     `).join("");
     checkoutTotal.textContent = formatCurrency(total);
 
@@ -519,9 +563,9 @@ async function placeOrder(event) {
     });
     const inventorySaved = saveProducts();
 
-    confirmationMessage.textContent = `Order ${orderNumber} · No payment was collected${orderSaved && inventorySaved ? "" : " · Could not save all order or inventory changes to browser storage"}`;
+    confirmationMessage.textContent = `Order ${orderNumber} Â· No payment was collected${orderSaved && inventorySaved ? "" : " Â· Could not save all order or inventory changes to browser storage"}`;
     orderItems.innerHTML = cart.map(item => `
-        <p class="order-item"><span>${item.name} × ${item.quantity}</span><strong>${formatCurrency(item.price * item.quantity)}</strong></p>
+        <p class="order-item"><span>${item.name} &times; ${item.quantity}</span><strong>${formatCurrency(item.price * item.quantity)}</strong></p>
     `).join("");
     orderCustomerName.textContent = formData.get("name");
     orderEmail.textContent = formData.get("email");
@@ -568,7 +612,7 @@ function showProductDetails(id) {
     detailImage.alt = product.name;
     detailName.textContent = product.name;
     detailPrice.textContent = formatCurrency(product.price);
-    detailDescription.textContent = `Discover our ${product.name}. A perfect choice for your daily lifestyle and comfort.`;
+    detailDescription.textContent = product.description || `Discover our ${product.name}. Add a description from the admin panel for product-specific details.`;
     detailQuantity.value = 1;
     detailQuantity.max = String(product.stock);
     detailQuantity.disabled = product.stock <= 0;
@@ -585,7 +629,7 @@ function closeProductDetails() {
     }
 }
 
-function addDetailProductToCart() {
+function addDetailProductToCart(trigger) {
     const detailQuantity = document.getElementById("detail-quantity");
     const detailName = document.getElementById("detail-name");
 
@@ -610,6 +654,7 @@ function addDetailProductToCart() {
     }
 
     updateCart();
+    animateProductToCart(product.id, trigger);
     closeProductDetails();
 }
 
@@ -643,9 +688,13 @@ try {
     document.title = `${siteName} - Online Shopping`;
     const announcement = document.getElementById("store-announcement");
     if (announcement) {
-        announcement.textContent = typeof websiteSettings.announcement === "string" && websiteSettings.announcement.trim() ? websiteSettings.announcement.trim() : "Free shipping on orders over ₹1,999 · Discover the latest edit";
+        announcement.textContent = typeof websiteSettings.announcement === "string" && websiteSettings.announcement.trim() ? websiteSettings.announcement.trim() : "Free shipping on orders over â‚¹1,999 Â· Discover the latest edit";
         announcement.hidden = false;
     }
     const support = document.getElementById("store-support-email");
     if (support) support.textContent = websiteSettings.supportEmail ? `Support: ${websiteSettings.supportEmail}` : "";
 } catch (error) { /* Keep the default storefront identity when browser settings are unavailable. */ }
+
+
+
+
