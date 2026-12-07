@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -160,6 +160,10 @@
                         </div>
                     </div>
 
+                    <label for="checkout-coupon">Coupon code (optional)</label>
+                    <div class="checkout-location-fields"><input id="checkout-coupon" name="coupon" maxlength="32" autocomplete="off"><button class="small-btn" type="button" onclick="applyCheckoutCoupon()">Apply</button></div>
+                    <p id="checkout-coupon-message" role="status" aria-live="polite"></p>
+
                     <label for="checkout-payment">Payment method</label>
                     <select id="checkout-payment" name="payment">
                         <option>Cash on delivery (demo)</option>
@@ -213,6 +217,16 @@
         </p>
     </section>
 
+    <section class="return-request" aria-labelledby="return-request-title">
+        <h2 id="return-request-title">Need to return a delivered order?</h2>
+        <form id="return-request-form">
+            <label>Order ID<input name="orderId" required maxlength="40" placeholder="SE-..."></label>
+            <label>Order email<input name="email" type="email" required></label>
+            <label>Reason<textarea name="reason" required minlength="5" maxlength="500"></textarea></label>
+            <button type="submit">Send return request</button>
+            <p id="return-request-message" role="status" aria-live="polite"></p>
+        </form>
+    </section>
     <footer>
         <p>Â© 2026 ShopEase. All rights reserved.</p>
         <p id="store-support-email"></p>
