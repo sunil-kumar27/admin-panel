@@ -3,3 +3,5 @@ backend/.env
 backend/supabase/
 backend/supabase-schema.sql
 npm-debug.log*
+
+/vercel-output/
