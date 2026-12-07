@@ -1,22 +1,33 @@
-# MongoDB Atlas backend
+# ShopEase backend and admin setup
 
-ShopEase uses MongoDB through this server. The browser never receives the Atlas connection string; it stays in `backend/.env`.
+The admin panel and storefront use the Express API in local development and a Vercel serverless API after deployment. MongoDB credentials stay on the server; the browser receives only an HttpOnly session cookie after sign-in.
 
-## Set up
+## Local setup
 
-1. In Atlas, rotate the database user's password shown in the screenshot, then copy the new connection string from **Connect → Drivers**.
-2. Copy `backend/.env.example` to `backend/.env`, replace the placeholders, and set a long random `ADMIN_API_KEY`.
-3. From the project root, run `npm install`, then `npm start`. On Windows PowerShell, use `npm.cmd install` and `npm.cmd start` if script execution blocks `npm`.
-4. Open the storefront at `http://localhost:3000` and the admin panel at `http://localhost:3000/admin`.
-5. On first admin use, enter the same `ADMIN_API_KEY` once per browser session.
+1. Copy `backend/.env.example` to `backend/.env` and enter the Atlas URI, initial admin email, and a unique password with at least 12 characters. Keep `.env` private.
+2. In Atlas, allow network access from the machine or hosting provider running the backend. Do not publish database credentials.
+3. From the repository root run `npm.cmd install`, then `npm.cmd start` in PowerShell.
+4. Visit `http://localhost:3000` for the shop and `http://localhost:3000/admin` for the admin panel.
+5. On first server start, the initial Super Admin is created only if the `admins` collection has no accounts. Remove the bootstrap password from the deployment environment after initial setup.
 
-The first catalog is the sample catalog built into the storefront. Save products from the admin panel to write that catalog to MongoDB. New checkouts are saved in MongoDB and inventory is validated and decremented on the server. In the combined project, this server also serves the neighboring `user site` and `admin panel` folders; in a standalone backend checkout it provides the API routes only.
+## Vercel deployment
 
-Atlas must allow connections from the machine running this server. Restrict the Atlas network access list to trusted IP addresses; do not use a public `0.0.0.0/0` rule for a deployed store.
+The root `vercel.json` builds the ShopEase pages and maps `/api/*` to `api/[...path].js`. In the Vercel project connected to this repository, add these Environment Variables for each required environment:
 
-## Collections
+- `MONGODB_URI`: the Atlas connection string
+- `MONGODB_DATABASE`: `shopease` (or your existing database name)
+- `ADMIN_EMAIL`: initial Super Admin email, used only when the admins collection is empty
+- `ADMIN_PASSWORD`: unique password of at least 12 characters, used only to bootstrap the first admin
+- `ADMIN_NAME`: optional display name
 
-- `products`: catalog and inventory, keyed by numeric `id`.
-- `orders`: customer details, line items, verified totals, status, and tracking, keyed by string `id`.
+Redeploy after adding variables. Then sign in at `/admin`. If Atlas rejects Vercel network connections, check the Atlas network access list and Vercel function logs. The UI reports API/database errors rather than substituting dashboard demo records.
 
-Public routes read the catalog and submit checkout orders. Admin catalog writes and order reads/updates require the bearer key configured in `ADMIN_API_KEY`.
+## Data and safeguards
+
+Collections are created on first connection: `products`, `categories`, `orders`, `customers`, `admins`, `sessions`, `coupons`, `returns`, `notifications`, `activityLogs`, `inventory`, and `settings`. Indexes enforce product/category/order/coupon identity and expire old sessions. Admin accounts use scrypt password hashes, role checks, HttpOnly cookies, and server-side sessions. `superAdmin`, `admin`, and `staff` roles are supported. Refund status is never changed to completed by return approval.
+
+Checkout validates current catalog prices and stock in a MongoDB transaction. Orders reserve stock; cancelling an order restores stock. If the Atlas cluster does not support transactions or is unreachable, checkout returns an error instead of claiming success.
+
+## Checks
+
+Run `npm.cmd --prefix backend test` for the validation and password unit tests. The tests do not connect to a live Atlas database. Check `GET /api/health` for API availability.
