@@ -9,6 +9,14 @@ module.exports = async function handler(req, res) {
     const { app, start } = require("../backend/server");
     ready ||= start({ listen: false });
     await ready;
+    const forwarded = req.query?.__path ?? req.query?.path;
+    if (forwarded) {
+      const requestUrl = new URL(req.url, `https://${req.headers.host || "localhost"}`);
+      requestUrl.searchParams.delete("__path");
+      requestUrl.searchParams.delete("path");
+      const apiPath = Array.isArray(forwarded) ? forwarded.join("/") : String(forwarded);
+      req.url = `/api/${apiPath}${requestUrl.search}`;
+    }
     return app(req, res);
   } catch (error) {
     console.error("ShopEase API initialization failed:", error.message);

@@ -5,6 +5,10 @@
     "outputDirectory":  "vercel-output",
     "rewrites":  [
                      {
+                         "destination":  "/api/index?__path=:path*",
+                         "source":  "/api/:path*"
+                     },
+                     {
                          "source":  "/admin",
                          "destination":  "/index.html"
                      },
