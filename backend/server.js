@@ -15,7 +15,7 @@ let orders;
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "15mb" }));
-app.get("/api/health", (_req, res) => res.json({ ok: true, database: databaseName, connected: Boolean(client?.topology) }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, databaseConfigured: Boolean(db), connected: Boolean(client?.topology) }));
 
 app.get("/api/products", async (_req, res, next) => {
   try { if (!products) throw httpError(503, "Product catalog is temporarily unavailable."); res.json(await products.find({ isActive: { $ne: false } }, { projection: { _id: 0 } }).sort({ id: 1 }).toArray()); }
