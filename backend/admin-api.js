@@ -58,7 +58,8 @@ function installAdminApi(app, db, options = {}) {
   app.post("/api/admin/login", wrap(async (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const admin = await col("admins").findOne({ email, active: true });
-    if (!admin || !verifyPassword(req.body?.password, admin.passwordHash)) throw httpError(401, "Email or password is incorrect.");
+    if (!admin && await col("admins").countDocuments() === 0) throw httpError(503, "Admin setup is incomplete. Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 12 characters in the deployment environment, then redeploy.");
+    if (!admin || !verifyPassword(req.body?.password, admin.passwordHash)) throw httpError(401, "Email or password is incorrect. Check the admin email and password configured when the first admin account was created.");
     const token = crypto.randomBytes(32).toString("base64url");
     await col("sessions").insertOne({ tokenHash: crypto.createHash("sha256").update(token).digest("hex"), adminId: admin._id, createdAt: new Date(), expiresAt: new Date(Date.now() + 8 * DAY) });
     res.cookie(COOKIE, token, { httpOnly: true, secure: secure && (req.secure || process.env.NODE_ENV === "production"), sameSite: "strict", path: "/api", maxAge: 8 * DAY });
