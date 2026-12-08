@@ -1,4 +1,4 @@
-// OPEN ADMIN PANEL
+﻿// OPEN ADMIN PANEL
 const openAdmin = document.getElementById("open-admin");
 const storefront = document.getElementById("storefront-view");
 const adminDashboard = document.getElementById("admin-dashboard");
@@ -233,6 +233,10 @@ function renderProductsPage() {
                         <input id="product-name" type="text" maxlength="80" placeholder="e.g. Everyday tote bag" autocomplete="off" required />
                     </label>
                     <label>
+                        Description
+                        <textarea id="product-description" maxlength="500" rows="3" placeholder="Add product details, materials, or care instructions"></textarea>
+                    </label>
+                    <label>
                         Price (INR)
                         <input id="product-price" type="number" min="0.01" step="0.01" placeholder="e.g. 1299" required />
                     </label>
@@ -242,7 +246,7 @@ function renderProductsPage() {
                     </label>
                 </div>
                 <label class="product-image-field">
-                    Product image <span>Optional · upload JPG, PNG, GIF, or WebP (up to 2 MB), or enter an image path/URL</span>
+                    Product image <span>Optional Â· upload JPG, PNG, GIF, or WebP (up to 2 MB), or enter an image path/URL</span>
                     <input id="product-image-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" />
                     <input id="product-image" type="text" maxlength="500" placeholder="images/product.jpg or https://..." autocomplete="url" aria-label="Image path or URL" />
                     <img id="product-image-preview" class="product-image-preview" alt="Product image preview" hidden />
@@ -335,6 +339,7 @@ function renderProductsPage() {
         if (!form.reportValidity()) return;
 
         const name = document.getElementById("product-name").value.trim();
+        const description = document.getElementById("product-description").value.trim();
         const price = Number(document.getElementById("product-price").value);
         const category = document.getElementById("product-category").value.trim();
         const image = uploadedImage || imagePathInput.value.trim();
@@ -357,10 +362,10 @@ function renderProductsPage() {
                 return;
             }
 
-            Object.assign(product, { name, price, category, image });
+            Object.assign(product, { name, description, price, category, image });
         } else {
             const newId = products.length ? Math.max(...products.map(item => item.id)) + 1 : 1;
-            products.push({ id: newId, name, price, category, image, stock: 20 });
+            products.push({ id: newId, name, description, price, category, image, stock: 20 });
         }
 
         const message = saveCatalogChange(editId ? "Product updated." : "Product added.");
@@ -385,6 +390,7 @@ function renderProductsPage() {
 
             document.getElementById("product-edit-id").value = product.id;
             document.getElementById("product-name").value = product.name;
+            document.getElementById("product-description").value = product.description || "";
             document.getElementById("product-price").value = product.price;
             document.getElementById("product-category").value = product.category;
             document.getElementById("product-image").value = product.image || "";
@@ -444,7 +450,7 @@ function applyAdminSettings() {
     if (footer) footer.textContent = adminSettings.supportEmail ? `Support: ${adminSettings.supportEmail}` : "";
     const announcement = document.getElementById("store-announcement");
     if (announcement) {
-        announcement.textContent = adminSettings.announcement || "Free shipping on orders over ₹1,999 · Discover the latest edit";
+        announcement.textContent = adminSettings.announcement || "Free shipping on orders over â‚¹1,999 Â· Discover the latest edit";
         announcement.hidden = false;
     }
     if (document.getElementById("storefront-view")) document.title = `${adminSettings.siteName} - Online Shopping`;
@@ -455,12 +461,12 @@ function renderSettingsPage() {
         <section class="admin-settings-page">
             <div class="settings-intro"><p class="settings-eyebrow">CONTROL PANEL</p><h2>Admin Settings</h2><p>Manage your profile, storefront preferences, and admin access.</p></div>
             <form id="admin-settings-form" class="admin-settings-form">
-                <section class="settings-card settings-profile-card"><div class="settings-card-heading"><span class="settings-card-icon">👤</span><div><h2>Admin profile</h2><p>Personalize the name and email shown in the admin panel.</p></div></div><div class="settings-fields"><label for="settings-profile-name">Display name<input id="settings-profile-name" name="profileName" type="text" maxlength="40" required value="${escapeAdminHTML(adminSettings.profileName)}"></label><label for="settings-profile-email">Email address<input id="settings-profile-email" name="profileEmail" type="email" maxlength="120" value="${escapeAdminHTML(adminSettings.profileEmail)}" placeholder="admin@example.com"></label></div></section>
-                <section class="settings-card"><div class="settings-card-heading"><span class="settings-card-icon">🔒</span><div><h2>Change password</h2><p>Password management requires a configured sign-in service.</p></div></div><div class="settings-notice" role="note">This storefront is a static browser demo with no authentication system. Connect a secure server-side sign-in provider before enabling password changes.</div><button class="small-btn edit-btn" type="button" disabled>Change password unavailable</button></section>
-                <section class="settings-card"><div class="settings-card-heading"><span class="settings-card-icon">🌐</span><div><h2>Website settings</h2><p>Update the storefront identity and customer-facing details.</p></div></div><div class="settings-fields"><label for="settings-site-name">Website name<input id="settings-site-name" name="siteName" type="text" maxlength="50" required value="${escapeAdminHTML(adminSettings.siteName)}"></label><label for="settings-support-email">Support email<input id="settings-support-email" name="supportEmail" type="email" maxlength="120" value="${escapeAdminHTML(adminSettings.supportEmail)}" placeholder="support@example.com"></label><label class="settings-wide-field" for="settings-announcement">Store announcement<input id="settings-announcement" name="announcement" type="text" maxlength="140" value="${escapeAdminHTML(adminSettings.announcement)}" placeholder="Optional message shown on your storefront"></label></div><div class="settings-preferences"><label for="settings-theme">Admin appearance<select id="settings-theme" name="theme"><option value="light" ${adminSettings.theme === "light" ? "selected" : ""}>Light</option><option value="blue" ${adminSettings.theme === "blue" ? "selected" : ""}>Blue</option><option value="dark" ${adminSettings.theme === "dark" ? "selected" : ""}>Dark</option></select></label><label class="settings-switch" for="settings-confirm-delete"><input id="settings-confirm-delete" name="confirmProductDelete" type="checkbox" ${adminSettings.confirmProductDelete ? "checked" : ""}><span>Confirm before deleting products</span></label></div></section>
+                <section class="settings-card settings-profile-card"><div class="settings-card-heading"><span class="settings-card-icon">ðŸ‘¤</span><div><h2>Admin profile</h2><p>Personalize the name and email shown in the admin panel.</p></div></div><div class="settings-fields"><label for="settings-profile-name">Display name<input id="settings-profile-name" name="profileName" type="text" maxlength="40" required value="${escapeAdminHTML(adminSettings.profileName)}"></label><label for="settings-profile-email">Email address<input id="settings-profile-email" name="profileEmail" type="email" maxlength="120" value="${escapeAdminHTML(adminSettings.profileEmail)}" placeholder="admin@example.com"></label></div></section>
+                <section class="settings-card"><div class="settings-card-heading"><span class="settings-card-icon">ðŸ”’</span><div><h2>Change password</h2><p>Password management requires a configured sign-in service.</p></div></div><div class="settings-notice" role="note">This storefront is a static browser demo with no authentication system. Connect a secure server-side sign-in provider before enabling password changes.</div><button class="small-btn edit-btn" type="button" disabled>Change password unavailable</button></section>
+                <section class="settings-card"><div class="settings-card-heading"><span class="settings-card-icon">ðŸŒ</span><div><h2>Website settings</h2><p>Update the storefront identity and customer-facing details.</p></div></div><div class="settings-fields"><label for="settings-site-name">Website name<input id="settings-site-name" name="siteName" type="text" maxlength="50" required value="${escapeAdminHTML(adminSettings.siteName)}"></label><label for="settings-support-email">Support email<input id="settings-support-email" name="supportEmail" type="email" maxlength="120" value="${escapeAdminHTML(adminSettings.supportEmail)}" placeholder="support@example.com"></label><label class="settings-wide-field" for="settings-announcement">Store announcement<input id="settings-announcement" name="announcement" type="text" maxlength="140" value="${escapeAdminHTML(adminSettings.announcement)}" placeholder="Optional message shown on your storefront"></label></div><div class="settings-preferences"><label for="settings-theme">Admin appearance<select id="settings-theme" name="theme"><option value="light" ${adminSettings.theme === "light" ? "selected" : ""}>Light</option><option value="blue" ${adminSettings.theme === "blue" ? "selected" : ""}>Blue</option><option value="dark" ${adminSettings.theme === "dark" ? "selected" : ""}>Dark</option></select></label><label class="settings-switch" for="settings-confirm-delete"><input id="settings-confirm-delete" name="confirmProductDelete" type="checkbox" ${adminSettings.confirmProductDelete ? "checked" : ""}><span>Confirm before deleting products</span></label></div></section>
                 <div class="settings-footer"><p id="settings-message" role="status" aria-live="polite"></p><button class="view-orders" type="submit">Save changes</button></div>
             </form>
-            <section class="settings-card settings-logout-card"><div class="settings-card-heading"><span class="settings-card-icon">↪</span><div><h2>Logout</h2><p>Return to the ShopEase storefront.</p></div></div><button id="settings-logout" class="small-btn delete-btn" type="button">Logout</button></section>
+            <section class="settings-card settings-logout-card"><div class="settings-card-heading"><span class="settings-card-icon">â†ª</span><div><h2>Logout</h2><p>Return to the ShopEase storefront.</p></div></div><button id="settings-logout" class="small-btn delete-btn" type="button">Logout</button></section>
         </section>`;
     document.getElementById("admin-settings-form").addEventListener("submit", event => {
         event.preventDefault();
@@ -487,9 +493,9 @@ function renderOrdersPage(message = "") {
             ${orders.length ? `<div class="sales-table-wrap orders-overview"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total amount</th></tr></thead><tbody>${orders.map(order => `<tr><td><strong>${escapeAdminHTML(order.id)}</strong></td><td>${escapeAdminHTML(order.customer)}</td><td>${escapeAdminHTML(new Date(order.createdAt).toLocaleDateString())}</td><td><strong>${formatCurrency(order.total || 0)}</strong></td></tr>`).join("")}</tbody></table></div>` : ""}
             ${orders.length ? `<div class="managed-orders">${orders.map(order => `
                 <article class="managed-order-card">
-                    <header><div><h3>${escapeAdminHTML(order.id)}</h3><p>${escapeAdminHTML(new Date(order.createdAt).toLocaleString())} · ${escapeAdminHTML(order.customer)}</p></div><strong>${formatCurrency(order.total)}</strong></header>
-                    <details open><summary>Purchased products and delivery details · ${order.items.length} ${order.items.length === 1 ? "item" : "items"}</summary>
-                        <div class="managed-order-details"><h4>Purchased products</h4><ul>${order.items.map(item => `<li><strong>${escapeAdminHTML(item.name)}</strong> · Quantity: ${Number(item.quantity)} · ${formatCurrency(item.price * item.quantity)}</li>`).join("")}</ul><p><b>Phone:</b> ${escapeAdminHTML(order.phone || "Not provided")}</p><p><b>Delivery address:</b> ${escapeAdminHTML(order.address || "Not provided")}</p><p><b>Payment method:</b> ${escapeAdminHTML(order.payment || "Not provided")}</p></div>
+                    <header><div><h3>${escapeAdminHTML(order.id)}</h3><p>${escapeAdminHTML(new Date(order.createdAt).toLocaleString())} Â· ${escapeAdminHTML(order.customer)}</p></div><strong>${formatCurrency(order.total)}</strong></header>
+                    <details open><summary>Purchased products and delivery details Â· ${order.items.length} ${order.items.length === 1 ? "item" : "items"}</summary>
+                        <div class="managed-order-details"><h4>Purchased products</h4><ul>${order.items.map(item => `<li><strong>${escapeAdminHTML(item.name)}</strong> Â· Quantity: ${Number(item.quantity)} Â· ${formatCurrency(item.price * item.quantity)}</li>`).join("")}</ul><p><b>Phone:</b> ${escapeAdminHTML(order.phone || "Not provided")}</p><p><b>Delivery address:</b> ${escapeAdminHTML(order.address || "Not provided")}</p><p><b>Payment method:</b> ${escapeAdminHTML(order.payment || "Not provided")}</p></div>
                     </details>
                     <div class="order-management-actions">
                         <label>${order.status === "New" ? "Confirm order" : "Delivery status"}<select data-order-status="${escapeAdminHTML(order.id)}" ${order.status === "Cancelled" ? "disabled" : ""}>${statuses.map(status => `<option ${order.status === status || (order.status === "Processing" && status === "Confirmed") ? "selected" : ""}>${status}</option>`).join("")}</select></label>
@@ -567,7 +573,7 @@ function renderCustomersPage() {
             <div class="product-toolbar customer-toolbar"><label class="visually-hidden" for="admin-customer-search">Search customers</label><input id="admin-customer-search" type="search" placeholder="Search name, email, or phone..."><label class="customer-filter-label" for="admin-customer-filter">Status</label><select id="admin-customer-filter"><option value="All">All customers</option><option>Active</option><option>Inactive</option></select></div>
             <div id="admin-customer-list" class="customer-list"></div>
             <div id="admin-customer-table" class="sales-table-wrap customer-table"></div>
-            <dialog id="customer-profile-dialog" class="customer-profile-dialog"><button type="button" class="customer-dialog-close" aria-label="Close customer profile">×</button><div id="customer-profile-dialog-content"></div></dialog>
+            <dialog id="customer-profile-dialog" class="customer-profile-dialog"><button type="button" class="customer-dialog-close" aria-label="Close customer profile">Ã—</button><div id="customer-profile-dialog-content"></div></dialog>
         </section>`;
     const search = document.getElementById("admin-customer-search");
     const statusFilter = document.getElementById("admin-customer-filter");
@@ -580,7 +586,7 @@ function renderCustomersPage() {
         const filtered = customerList.filter(profile => `${profile.name} ${profile.email} ${profile.phone}`.toLocaleLowerCase().includes(query) && (statusFilter.value === "All" || (customerStatuses[profile.key] || "Active") === statusFilter.value));
         list.innerHTML = filtered.length ? filtered.map(profile => {
             const totalSpent = profile.orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
-            return `<article class="customer-profile-card"><header><div><h3>${escapeAdminHTML(profile.name)}</h3><p>${escapeAdminHTML(profile.email || "No email recorded")}</p><p>${escapeAdminHTML(profile.phone || "No phone recorded")}</p></div><span>${profile.orders.length} ${profile.orders.length === 1 ? "order" : "orders"} · ${formatCurrency(totalSpent)}</span></header><details><summary>Customer profile and order history</summary><div class="customer-profile-details"><p><b>Latest delivery address:</b> ${escapeAdminHTML(profile.address || "No address recorded")}</p><h4>Order history</h4><ul>${profile.orders.map(order => `<li><b>${escapeAdminHTML(order.id)}</b> · ${escapeAdminHTML(new Date(order.createdAt).toLocaleDateString())} · ${escapeAdminHTML(order.status || "New")} · ${formatCurrency(order.total || 0)}<br><span>${order.items.map(item => `${escapeAdminHTML(item.name)} × ${Number(item.quantity)}`).join(", ")}</span></li>`).join("")}</ul></div></details></article>`;
+            return `<article class="customer-profile-card"><header><div><h3>${escapeAdminHTML(profile.name)}</h3><p>${escapeAdminHTML(profile.email || "No email recorded")}</p><p>${escapeAdminHTML(profile.phone || "No phone recorded")}</p></div><span>${profile.orders.length} ${profile.orders.length === 1 ? "order" : "orders"} Â· ${formatCurrency(totalSpent)}</span></header><details><summary>Customer profile and order history</summary><div class="customer-profile-details"><p><b>Latest delivery address:</b> ${escapeAdminHTML(profile.address || "No address recorded")}</p><h4>Order history</h4><ul>${profile.orders.map(order => `<li><b>${escapeAdminHTML(order.id)}</b> Â· ${escapeAdminHTML(new Date(order.createdAt).toLocaleDateString())} Â· ${escapeAdminHTML(order.status || "New")} Â· ${formatCurrency(order.total || 0)}<br><span>${order.items.map(item => `${escapeAdminHTML(item.name)} Ã— ${Number(item.quantity)}`).join(", ")}</span></li>`).join("")}</ul></div></details></article>`;
         }).join("") : '<div class="product-empty-state"><strong>No customers found</strong><p>Customers appear after an order is placed at checkout.</p></div>';
         list.querySelectorAll(".customer-profile-card").forEach((card, index) => {
             const profile = filtered[index];
@@ -620,7 +626,7 @@ function renderCustomersPage() {
         table.innerHTML = filtered.length ? `<table><thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total spent</th><th>Status</th><th>Actions</th></tr></thead><tbody>${filtered.map(profile => {
             const spent = profile.orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
             const status = customerStatuses[profile.key] || "Active";
-            return `<tr><td><strong>${escapeAdminHTML(profile.name)}</strong></td><td>${escapeAdminHTML(profile.email || "—")}</td><td>${escapeAdminHTML(profile.phone || "—")}</td><td>${profile.orders.length}</td><td>${formatCurrency(spent)}</td><td><select data-table-customer-status="${escapeAdminHTML(profile.key)}" aria-label="Status for ${escapeAdminHTML(profile.name)}"><option ${status === "Active" ? "selected" : ""}>Active</option><option ${status === "Inactive" ? "selected" : ""}>Inactive</option></select></td><td><button type="button" class="view-orders" data-customer-profile="${escapeAdminHTML(profile.key)}">View profile</button> <button type="button" class="small-btn delete-btn" data-customer-delete="${escapeAdminHTML(profile.key)}">Delete</button></td></tr>`;
+            return `<tr><td><strong>${escapeAdminHTML(profile.name)}</strong></td><td>${escapeAdminHTML(profile.email || "â€”")}</td><td>${escapeAdminHTML(profile.phone || "â€”")}</td><td>${profile.orders.length}</td><td>${formatCurrency(spent)}</td><td><select data-table-customer-status="${escapeAdminHTML(profile.key)}" aria-label="Status for ${escapeAdminHTML(profile.name)}"><option ${status === "Active" ? "selected" : ""}>Active</option><option ${status === "Inactive" ? "selected" : ""}>Inactive</option></select></td><td><button type="button" class="view-orders" data-customer-profile="${escapeAdminHTML(profile.key)}">View profile</button> <button type="button" class="small-btn delete-btn" data-customer-delete="${escapeAdminHTML(profile.key)}">Delete</button></td></tr>`;
         }).join("")}</tbody></table>` : '<div class="product-empty-state"><strong>No customers found</strong><p>Try another search or status filter. Customers appear after an order is placed.</p></div>';
         table.querySelectorAll("[data-table-customer-status]").forEach(select => select.addEventListener("change", () => {
             customerStatuses[select.dataset.tableCustomerStatus] = select.value;
@@ -630,7 +636,7 @@ function renderCustomersPage() {
         table.querySelectorAll("[data-customer-profile]").forEach(button => button.addEventListener("click", () => {
             const profile = customerList.find(item => item.key === button.dataset.customerProfile);
             if (!profile) return;
-            profileDialogContent.innerHTML = `<h2>${escapeAdminHTML(profile.name)}</h2><p><b>Email:</b> ${escapeAdminHTML(profile.email || "Not recorded")}</p><p><b>Phone:</b> ${escapeAdminHTML(profile.phone || "Not recorded")}</p><p><b>Latest delivery address:</b> ${escapeAdminHTML(profile.address || "Not recorded")}</p><p><b>Status:</b> ${escapeAdminHTML(customerStatuses[profile.key] || "Active")}</p><h3>Order history</h3>${profile.orders.length ? `<div class="sales-table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Items</th><th>Total</th></tr></thead><tbody>${profile.orders.map(order => `<tr><td>${escapeAdminHTML(order.id)}</td><td>${escapeAdminHTML(new Date(order.createdAt).toLocaleDateString())}</td><td>${escapeAdminHTML(order.status || "New")}</td><td>${order.items.map(item => `${escapeAdminHTML(item.name)} × ${Number(item.quantity)}`).join(", ")}</td><td>${formatCurrency(order.total || 0)}</td></tr>`).join("")}</tbody></table></div>` : "<p>No past orders.</p>"}`;
+            profileDialogContent.innerHTML = `<h2>${escapeAdminHTML(profile.name)}</h2><p><b>Email:</b> ${escapeAdminHTML(profile.email || "Not recorded")}</p><p><b>Phone:</b> ${escapeAdminHTML(profile.phone || "Not recorded")}</p><p><b>Latest delivery address:</b> ${escapeAdminHTML(profile.address || "Not recorded")}</p><p><b>Status:</b> ${escapeAdminHTML(customerStatuses[profile.key] || "Active")}</p><h3>Order history</h3>${profile.orders.length ? `<div class="sales-table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Items</th><th>Total</th></tr></thead><tbody>${profile.orders.map(order => `<tr><td>${escapeAdminHTML(order.id)}</td><td>${escapeAdminHTML(new Date(order.createdAt).toLocaleDateString())}</td><td>${escapeAdminHTML(order.status || "New")}</td><td>${order.items.map(item => `${escapeAdminHTML(item.name)} Ã— ${Number(item.quantity)}`).join(", ")}</td><td>${formatCurrency(order.total || 0)}</td></tr>`).join("")}</tbody></table></div>` : "<p>No past orders.</p>"}`;
             profileDialog.showModal();
         }));
         table.querySelectorAll("[data-customer-delete]").forEach(button => button.addEventListener("click", () => {
@@ -655,9 +661,9 @@ function renderInventoryPage(message = "") {
     content.innerHTML = `
         <section class="inventory-management">
             <div class="orders-heading"><div><h2>Inventory management</h2><p>Available units and stock alerts for every product.</p></div></div>
-            <div class="inventory-alerts"><article><span>Products</span><strong>${products.length}</strong></article><article class="inventory-low-alert"><span>Low stock · 5 or fewer</span><strong>${lowStock}</strong></article><article class="inventory-out-alert"><span>Out of stock</span><strong>${outOfStock}</strong></article></div>
+            <div class="inventory-alerts"><article><span>Products</span><strong>${products.length}</strong></article><article class="inventory-low-alert"><span>Low stock Â· 5 or fewer</span><strong>${lowStock}</strong></article><article class="inventory-out-alert"><span>Out of stock</span><strong>${outOfStock}</strong></article></div>
             <p class="category-message" role="status" aria-live="polite">${escapeAdminHTML(message)}</p>
-            <div class="inventory-list">${products.map(product => `<article class="inventory-row"><div class="inventory-product"><strong>${escapeAdminHTML(product.name)}</strong><span>${escapeAdminHTML(product.category)} · ${formatCurrency(product.price)}</span></div><span class="stock-pill ${product.stock === 0 ? "stock-out" : product.stock <= 5 ? "stock-low" : ""}">${product.stock === 0 ? "Out of stock" : product.stock <= 5 ? "Low stock" : "In stock"}</span><label>Available stock<input type="number" min="0" max="1000000" step="1" value="${product.stock}" data-inventory-quantity="${product.id}" aria-label="Available stock for ${escapeAdminHTML(product.name)}"></label><button class="view-orders" type="button" data-inventory-save="${product.id}">Update quantity</button></article>`).join("") || '<p class="category-empty">Add products to manage stock.</p>'}</div>
+            <div class="inventory-list">${products.map(product => `<article class="inventory-row"><div class="inventory-product"><strong>${escapeAdminHTML(product.name)}</strong><span>${escapeAdminHTML(product.category)} Â· ${formatCurrency(product.price)}</span></div><span class="stock-pill ${product.stock === 0 ? "stock-out" : product.stock <= 5 ? "stock-low" : ""}">${product.stock === 0 ? "Out of stock" : product.stock <= 5 ? "Low stock" : "In stock"}</span><label>Available stock<input type="number" min="0" max="1000000" step="1" value="${product.stock}" data-inventory-quantity="${product.id}" aria-label="Available stock for ${escapeAdminHTML(product.name)}"></label><button class="view-orders" type="button" data-inventory-save="${product.id}">Update quantity</button></article>`).join("") || '<p class="category-empty">Add products to manage stock.</p>'}</div>
         </section>`;
     content.querySelectorAll("[data-inventory-save]").forEach(button => button.addEventListener("click", () => {
         const id = Number(button.dataset.inventorySave);
@@ -745,11 +751,11 @@ function renderSalesPage(fromDate, toDate) {
             <div class="orders-heading"><div><h2>Sales &amp; Analytics</h2><p>Revenue, orders, and best sellers calculated from ShopEase checkout orders.</p></div></div>
             <div class="sales-summary-grid"><article><span>Today's revenue</span><strong>${formatCurrency(todayTotal)}</strong><small>${todayOrders.length} ${todayOrders.length === 1 ? "order" : "orders"}</small></article><article><span>Monthly revenue</span><strong>${formatCurrency(monthTotal)}</strong><small>${monthOrders.length} ${monthOrders.length === 1 ? "order" : "orders"} this month</small></article><article><span>Total revenue</span><strong>${formatCurrency(activeOrders.reduce((sum, order) => sum + Number(order.total || 0), 0))}</strong><small>${activeOrders.length} active orders</small></article><article><span>Units sold</span><strong>${activeOrders.reduce((sum, order) => sum + order.items.reduce((count, item) => count + Number(item.quantity || 0), 0), 0)}</strong><small>Across active orders</small></article></div>
             <div class="sales-report-grid">
-                <section class="sales-panel"><h3>Daily sales · last 7 days</h3><div class="sales-table-wrap"><table><thead><tr><th>Date</th><th>Orders</th><th>Sales</th></tr></thead><tbody>${lastSevenDays.map(day => `<tr><td>${escapeAdminHTML(day.date.toLocaleDateString())}</td><td>${day.orders}</td><td>${formatCurrency(day.revenue)}</td></tr>`).join("")}</tbody></table></div></section>
-                <section class="sales-panel"><h3>Monthly revenue · last 6 months</h3><div class="sales-table-wrap"><table><thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>${monthlyRevenue.map(month => `<tr><td>${escapeAdminHTML(month.label)}</td><td>${month.count}</td><td>${formatCurrency(month.revenue)}</td></tr>`).join("")}</tbody></table></div></section>
+                <section class="sales-panel"><h3>Daily sales Â· last 7 days</h3><div class="sales-table-wrap"><table><thead><tr><th>Date</th><th>Orders</th><th>Sales</th></tr></thead><tbody>${lastSevenDays.map(day => `<tr><td>${escapeAdminHTML(day.date.toLocaleDateString())}</td><td>${day.orders}</td><td>${formatCurrency(day.revenue)}</td></tr>`).join("")}</tbody></table></div></section>
+                <section class="sales-panel"><h3>Monthly revenue Â· last 6 months</h3><div class="sales-table-wrap"><table><thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>${monthlyRevenue.map(month => `<tr><td>${escapeAdminHTML(month.label)}</td><td>${month.count}</td><td>${formatCurrency(month.revenue)}</td></tr>`).join("")}</tbody></table></div></section>
                 <section class="sales-panel"><h3>Best-selling products</h3>${sortedBestSellers.length ? `<div class="sales-table-wrap"><table><thead><tr><th>Product</th><th>Units</th><th>Sales</th></tr></thead><tbody>${sortedBestSellers.map(item => `<tr><td>${escapeAdminHTML(item.name)}</td><td>${item.units}</td><td>${formatCurrency(item.revenue)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="sales-empty">No sales recorded yet.</p>'}</section>
             </div>
-            <section class="sales-panel sales-report-panel"><div class="sales-report-heading"><div><h3>Sales report</h3><p>${reportOrders.length} orders · ${formatCurrency(reportRevenue)}</p></div><button id="sales-export-csv" class="view-orders" type="button" ${reportOrders.length ? "" : "disabled"}>Download CSV</button></div>
+            <section class="sales-panel sales-report-panel"><div class="sales-report-heading"><div><h3>Sales report</h3><p>${reportOrders.length} orders Â· ${formatCurrency(reportRevenue)}</p></div><button id="sales-export-csv" class="view-orders" type="button" ${reportOrders.length ? "" : "disabled"}>Download CSV</button></div>
                 <form id="sales-date-filter" class="sales-date-filter"><label>From<input name="from" type="date" value="${escapeAdminHTML(start)}" required></label><label>To<input name="to" type="date" value="${escapeAdminHTML(end)}" required></label><button class="view-orders" type="submit">Apply dates</button></form>
                 <div class="sales-table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Items</th><th>Total</th></tr></thead><tbody>${reportOrders.map(order => `<tr><td>${escapeAdminHTML(order.id)}</td><td>${escapeAdminHTML(new Date(order.createdAt).toLocaleString())}</td><td>${escapeAdminHTML(order.customer)}</td><td>${escapeAdminHTML(order.status || "New")}</td><td>${order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td><td>${formatCurrency(order.total || 0)}</td></tr>`).join("") || '<tr><td colspan="6">No orders in this date range.</td></tr>'}</tbody></table></div>
             </section>
@@ -809,7 +815,7 @@ function renderAnalyticsPage() {
                 <article><span>Units sold</span><strong>${unitsSold}</strong><small>Across all active orders</small></article>
                 <article><span>Catalog products</span><strong>${products.length}</strong><small>${categoryCounts.size} product categories</small></article>
                 <article><span>Inventory value</span><strong>${formatCurrency(inventoryValue)}</strong><small>Current stock at listed prices</small></article>
-                <article><span>Stock alerts</span><strong>${lowStock.length + outOfStock.length}</strong><small>${lowStock.length} low � ${outOfStock.length} out of stock</small></article>
+                <article><span>Stock alerts</span><strong>${lowStock.length + outOfStock.length}</strong><small>${lowStock.length} low · ${outOfStock.length} out of stock</small></article>
             </div>
             <div class="sales-report-grid">
                 <section class="sales-panel"><h3>Orders by status</h3><div class="sales-table-wrap"><table><thead><tr><th>Status</th><th>Orders</th></tr></thead><tbody>${statusRows.map(([status, count]) => `<tr><td>${escapeAdminHTML(status)}</td><td>${count}</td></tr>`).join("") || '<tr><td colspan="2">No orders yet.</td></tr>'}</tbody></table></div></section>
@@ -926,3 +932,5 @@ document.querySelectorAll(".view-orders[data-page='Orders']").forEach(button => 
         if (ordersButton) ordersButton.click();
     });
 });
+
+
