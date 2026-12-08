@@ -1,92 +1,6 @@
-﻿const products = [
-    {
-        id: 1,
-        name: "Classic T-Shirt",
-        price: 499,
-        category: "Fashion",
-        image: "images/tshirt-real.jpg"
-    },
-    {
-        id: 2,
-        name: "Stylish Shoes",
-        price: 1299,
-        category: "Shoes",
-        image: "images/stylish-shoes.jpg"
-    },
-    {
-        id: 3,
-        name: "Smart Watch",
-        price: 1999,
-        category: "Electronics",
-        image: "images/watch-real.jpg"
-    },
-    {
-        id: 4,
-        name: "Travel Backpack",
-        price: 899,
-        category: "Bags",
-        image: "images/backpack-real.jpg"
-    },
-    {
-        id: 5,
-        name: "Wireless Headphones",
-        price: 2499,
-        category: "Electronics",
-        image: "images/headphones.jpg"
-    },
-    {
-        id: 6,
-        name: "Classic Sunglasses",
-        price: 799,
-        category: "Fashion",
-        image: "images/sunglasses.jpg"
-    },
-    {
-        id: 7,
-        name: "Everyday Handbag",
-        price: 1599,
-        category: "Bags",
-        image: "images/handbag.jpg"
-    },
-    {
-        id: 8,
-        name: "Digital Camera",
-        price: 28999,
-        category: "Electronics",
-        image: "images/camera.jpg"
-    },
-    {
-        id: 9,
-        name: "Red Occasion Dress",
-        price: 2499,
-        category: "Fashion",
-        image: "images/dress.jpg"
-    },
-    {
-        id: 10,
-        name: "Red Running Shoes",
-        price: 3499,
-        category: "Shoes",
-        image: "images/running-shoes.jpg"
-    },
-    {
-        id: 11,
-        name: "Portable Speaker",
-        price: 2999,
-        category: "Electronics",
-        image: "images/speaker.jpg"
-    },
-    {
-        id: 12,
-        name: "Leather Wallet",
-        price: 999,
-        category: "Accessories",
-        image: "images/wallet.jpg"
-    }
-];
-
+const products = [];
 const PRODUCT_STORAGE_KEY = "shopease-products-v1";
-products.forEach(product => { product.stock = 20; });
+
 
 function escapeProductHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -141,18 +55,13 @@ function loadSavedProducts() {
 
         const savedProducts = JSON.parse(savedCatalog);
         if (!isValidSavedProductList(savedProducts)) {
-            console.error("Saved product catalog is invalid. The built-in catalog will be used.");
+            console.error("Saved product catalog is invalid; it will be replaced by the database catalog when available.");
             return;
         }
 
         products.splice(0, products.length, ...savedProducts);
-        let migratedStock = false;
-        products.forEach(product => {
-            if (!Number.isSafeInteger(product.stock) || product.stock < 0) { product.stock = 20; migratedStock = true; }
-        });
-        if (migratedStock) saveProducts();
     } catch (error) {
-        console.error("Could not load the saved product catalog. The built-in catalog will be used.", error);
+        console.error("Could not load the cached product catalog.", error);
     }
 }
 
@@ -274,7 +183,8 @@ function displayProducts(list = products) {
 }
 
 function filterProducts() {
-    const searchInput = document.getElementById("product-search");
+    document.getElementById("return-request-form")?.addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget,message=document.getElementById("return-request-message");try{const response=await fetch("/api/returns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const result=await response.json();if(!response.ok)throw new Error(result.error||"Return request could not be sent.");message.textContent=`Request ${result.id} was received. Refund status: ${result.refundStatus}.`;form.reset()}catch(error){message.textContent=error.message}});
+const searchInput = document.getElementById("product-search");
     const searchValue = searchInput ? searchInput.value.toLowerCase() : "";
 
     const filtered = products.filter(product => {
@@ -495,6 +405,14 @@ function saveOrders() {
     catch (error) { return false; }
 }
 
+async function applyCheckoutCoupon() {
+    const input=document.getElementById("checkout-coupon"), message=document.getElementById("checkout-coupon-message"), code=input?.value.trim().toUpperCase();
+    const subtotal=cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+    if(!code){if(message)message.textContent="Enter a coupon code.";return;}
+    try{const response=await fetch("/api/coupons/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,subtotal})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Coupon could not be applied.");if(message)message.textContent=`${result.code} applied. You save ${formatCurrency(result.discount)} before shipping and tax.`;}
+    catch(error){if(message)message.textContent=error.message;}
+}
+window.applyCheckoutCoupon=applyCheckoutCoupon;
 async function placeOrder(event) {
     event.preventDefault();
 
@@ -524,12 +442,13 @@ async function placeOrder(event) {
     if (!form || !form.reportValidity() || !checkoutModal || !orderScreen || !confirmationMessage || !orderItems || !orderCustomerName || !orderEmail || !orderAddress || !orderPhone || !orderPayment || !orderTotal) return;
 
     const orderNumber = `SE-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    let total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const formData = new FormData(form);
 
     const newOrder = {
         id: orderNumber,
         createdAt: new Date().toISOString(),
+        coupon: String(formData.get("coupon") || "").trim().toUpperCase(),
         customer: String(formData.get("name") || "").trim(),
         email: String(formData.get("email") || "").trim(),
         phone: String(formData.get("phone") || "").trim(),
@@ -549,7 +468,7 @@ async function placeOrder(event) {
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || "The order could not be saved.");
-            newOrder.total = result.total;
+            newOrder.total = result.total; total = result.total; newOrder.discount=result.discount; newOrder.shipping=result.shipping; newOrder.tax=result.tax;
         } catch (error) {
             alert(`${error.message} Please try again after checking the server connection.`);
             return;
@@ -667,12 +586,12 @@ document.getElementById("product-sort")?.addEventListener("change", filterProduc
 loadSavedProducts();
 if (window.location.protocol !== "file:") {
     fetch("/api/products").then(response => response.ok ? response.json() : null).then(remoteProducts => {
-        if (!Array.isArray(remoteProducts) || !remoteProducts.length || !isValidSavedProductList(remoteProducts)) return;
+        if (!Array.isArray(remoteProducts) || !isValidSavedProductList(remoteProducts)) return;
         products.splice(0, products.length, ...remoteProducts);
         try { localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products)); }
         catch (error) { console.warn("Could not cache the MongoDB catalog in browser storage.", error); }
         refreshStorefrontProducts();
-    }).catch(error => console.warn("MongoDB catalog is unavailable; using the local catalog.", error));
+    }).catch(error => console.warn("MongoDB catalog is unavailable; showing any previously cached catalog.", error));
 }
 renderCategories();
 displayProducts();
@@ -698,3 +617,17 @@ try {
 
 
 
+
+if (window.location.protocol !== "file:") {
+    fetch("/api/store-settings").then(response=>response.ok?response.json():null).then(settings=>{
+        if(!settings)return;
+        const name=typeof settings.name==="string"&&settings.name.trim()?settings.name.trim():"ShopEase";
+        const brand=document.querySelector(".logo-word");if(brand)brand.textContent=name;
+        const about=document.querySelector(".about h2");if(about)about.textContent=`About ${name}`;
+        document.title=`${name} - Online Shopping`;
+        const support=document.getElementById("store-support-email");if(support)support.textContent=settings.contactEmail?`Support: ${settings.contactEmail}`:"";
+        const announcement=document.getElementById("store-announcement");if(announcement){announcement.textContent=settings.announcement||announcement.textContent;announcement.hidden=false;}
+        const mark=document.querySelector(".logo-mark");let image=document.querySelector(".logo-image");
+        if(settings.logoUrl){if(!image){image=document.createElement("img");image.className="logo-image";image.alt=`${name} logo`;document.querySelector(".logo")?.prepend(image)}image.src=settings.logoUrl;if(mark)mark.hidden=true;}else{image?.remove();if(mark)mark.hidden=false;}
+    }).catch(()=>{});
+}

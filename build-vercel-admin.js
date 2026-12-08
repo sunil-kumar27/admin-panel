@@ -13,4 +13,8 @@ fs.writeFileSync(path.join(output, "index.html"), html);
 fs.copyFileSync(path.join(adminSource, "admin-app.js"), path.join(output, "admin-app.js"));
 fs.copyFileSync(path.join(adminSource, "admin.css"), path.join(output, "admin.css"));
 fs.cpSync(storeSource, path.join(output, "store"), { recursive: true });
+const backendPublic = path.join(root, "backend", "public");
+fs.mkdirSync(backendPublic, { recursive: true });
+fs.cpSync(output, backendPublic, { recursive: true });
+
 console.log("Built the ShopEase admin and storefront for Vercel.");

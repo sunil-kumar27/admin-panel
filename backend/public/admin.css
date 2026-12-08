@@ -910,3 +910,24 @@ th, td { vertical-align: middle; }
     .category-row { grid-template-columns: minmax(0, 1fr); }
     .category-product-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+#admin-login { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(15,23,42,.52); }
+.admin-login-card, .admin-record-form { display: grid; gap: 14px; padding: 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 12px 36px rgba(15,23,42,.12); }
+.admin-login-card { width: min(100%, 420px); }
+.admin-login-card h1 { margin: 0; color: #2563eb; }
+.admin-login-card h1 span { color: #f59e0b; }
+.admin-login-card h2, .admin-login-card p { margin: 0; }
+.admin-login-card label, .admin-record-form label { display: grid; gap: 6px; color: #475569; font-size: 13px; font-weight: 600; }
+.admin-login-card input, .admin-record-form input:not([type=checkbox]), .admin-record-form textarea, .admin-record-form select { box-sizing: border-box; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #dbe2ea; border-radius: 7px; font: inherit; }
+.admin-record-form { width: min(100%, 650px); margin: 18px 0; }
+.admin-record-form textarea { min-height: 80px; resize: vertical; }
+.admin-record-form .form-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.admin-login-error, .admin-error { color: #b91c1c; }
+#admin-toast { position: fixed; right: 20px; bottom: 20px; z-index: 1200; max-width: min(90vw,420px); padding: 13px 18px; border-radius: 9px; background: #166534; color: white; box-shadow: 0 5px 20px #0002; }
+#admin-toast.error { background: #b91c1c; }
+.admin-empty, .admin-loading { padding: 22px; color: #64748b; }
+@media(max-width:600px){.admin-record-form .form-row{grid-template-columns:1fr}}.admin-sales-chart { display:block; width:100%; max-width:760px; min-height:180px; margin:12px 0 22px; overflow:visible; }
+.admin-search { display:grid; gap:6px; max-width:420px; margin:12px 0; color:#475569; font-size:13px; }
+.admin-search input, [data-status-filter] { min-height:40px; padding:8px 10px; border:1px solid #dbe2ea; border-radius:7px; font:inherit; }
+.admin-detail-dialog { width:min(900px,92vw); max-height:85vh; overflow:auto; border:0; border-radius:12px; padding:24px; box-shadow:0 20px 60px #0f172a40; }
+.admin-detail-dialog::backdrop { background:#0f172a88; }

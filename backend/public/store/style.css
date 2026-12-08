@@ -1335,3 +1335,8 @@ footer {
     #storefront-view .cart-header h2 { font-size: 23px; }
     #storefront-view #cart-items { max-height: min(38dvh, 300px); }
 }
+.return-request { max-width: 760px; margin: 40px auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+.return-request form { display: grid; gap: 12px; }
+.return-request label { display: grid; gap: 6px; }
+.return-request input, .return-request textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #d1d5db; border-radius: 7px; font: inherit; }
+.return-request button { justify-self: start; padding: 10px 15px; border: 0; border-radius: 7px; background: #2563eb; color: #fff; cursor: pointer; }.logo-image{width:36px;height:36px;object-fit:contain;border-radius:6px}

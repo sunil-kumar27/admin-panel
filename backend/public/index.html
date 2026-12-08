@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-admin-mode="local">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,7 +46,7 @@
         </button>
 
         <div class="sidebar-bottom">
-            <a class="back-shop" href="../user%20site/index.html">← Back to Shop</a>
+            <a class="back-shop" href="/store/index.html">← Back to Shop</a>
         </div>
 
     </aside>
@@ -72,132 +72,10 @@
         </header>
 
 
-        <div id="admin-page-content">
-
-            <h2 class="section-heading">Overview</h2>
-
-            <div class="stats-grid">
-
-                <div class="stat-card">
-                    <div class="stat-icon blue">📦</div>
-                    <p>Total Products</p>
-                    <h2 id="total-products">0</h2>
-                    <small>Available products</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon green">🛒</div>
-                    <p>Total Orders</p>
-                    <h2>25</h2>
-                    <small>Sample orders</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon orange">👥</div>
-                    <p>Total Customers</p>
-                    <h2>18</h2>
-                    <small>Sample customers</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon purple">₹</div>
-                    <p>Total Revenue</p>
-                    <h2>₹25,000</h2>
-                    <small>Sample revenue</small>
-                </div>
-
-            </div>
-
-
-            <div class="orders-section">
-
-                <div class="orders-heading">
-                    <div>
-                        <h2>Recent Orders</h2>
-                        <p>Latest customer orders</p>
-                    </div>
-
-                    <button class="view-orders"
-                        data-page="Orders">
-                        View All
-                    </button>
-                </div>
-
-
-                <div class="table-container">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Order ID</th>
-                                <th>Customer</th>
-                                <th>Product</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            <tr>
-                                <td>#ORD001</td>
-                                <td>Rahul</td>
-                                <td>T-Shirt</td>
-                                <td>₹499</td>
-                                <td><span class="status delivered">Delivered</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>#ORD002</td>
-                                <td>Priya</td>
-                                <td>Shoes</td>
-                                <td>₹1,299</td>
-                                <td><span class="status pending">Pending</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>#ORD003</td>
-                                <td>Arun</td>
-                                <td>Smart Watch</td>
-                                <td>₹1,999</td>
-                                <td><span class="status processing">Processing</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>#ORD004</td>
-                                <td>Divya</td>
-                                <td>Backpack</td>
-                                <td>₹899</td>
-                                <td><span class="status delivered">Delivered</span></td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </div>
-
+        <div id="admin-page-content"><p class="admin-loading">Checking admin session…</p></div>
     </main>
 
 </section>
-    <script>
-        (() => {
-            const backendRoute = /\/admin-panel(?:\/|$)/.test(window.location.pathname);
-            const storefrontScript = document.createElement("script");
-            storefrontScript.src = backendRoute ? "/script.js" : "/store/script.js";
-            storefrontScript.onload = () => {
-                const adminScript = document.createElement("script");
-                adminScript.src = backendRoute ? "/admin-panel/admin.js" : "admin.js";
-                document.body.appendChild(adminScript);
-            };
-            storefrontScript.onerror = () => console.error("Could not load the storefront data script; admin navigation is unavailable.");
-            document.head.appendChild(storefrontScript);
-        })();
-    </script>
+    <script src="admin-app.js" defer></script>
 </body>
 </html>
